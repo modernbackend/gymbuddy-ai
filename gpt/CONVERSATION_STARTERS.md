@@ -1,0 +1,6 @@
+- Set up my fitness profile and weekly training plan.
+- Log today's workout: bench press 4x8 at 60 kg, RPE 8.
+- Track lunch: 2 rotis, dal and curd.
+- Show my weekly fitness report and suggest adjustments.
+- I missed two sessions; adapt my plan without resetting rotation.
+- Export my fitness data as JSON or spreadsheet.

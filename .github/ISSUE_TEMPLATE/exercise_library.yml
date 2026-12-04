@@ -1,0 +1,21 @@
+name: Exercise library addition
+description: Propose an original or permissively licensed exercise
+title: '[Exercise]: '
+labels: [enhancement]
+body:
+  - type: input
+    id: name
+    attributes: { label: Exercise name }
+    validations: { required: true }
+  - type: input
+    id: muscle
+    attributes: { label: Primary muscle group }
+    validations: { required: true }
+  - type: input
+    id: equipment
+    attributes: { label: Equipment }
+    validations: { required: true }
+  - type: input
+    id: license
+    attributes: { label: Source and license }
+    validations: { required: true }

@@ -1,0 +1,13 @@
+name: Importer request
+description: Request workout export format support
+title: '[Importer]: '
+labels: [enhancement]
+body:
+  - type: input
+    id: provider
+    attributes: { label: App/provider }
+    validations: { required: true }
+  - type: textarea
+    id: headers
+    attributes: { label: Export column headers only; remove personal records }
+    validations: { required: true }

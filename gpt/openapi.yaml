@@ -1,0 +1,188 @@
+openapi: 3.1.0
+info:
+  title: GymBuddy AI Actions API
+  version: 0.1.0
+  description: Contract only; configure against a user-operated HTTPS API. No hosted service is included.
+servers:
+  - url: https://YOUR-API-HOST.example.com
+security:
+  - bearerAuth: []
+paths:
+  /log/workout:
+    post:
+      operationId: logWorkout
+      summary: Log workout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Workout' }
+      responses:
+        '201': { description: Logged }
+  /log/meal:
+    post:
+      operationId: logMeal
+      summary: Log meal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Meal' }
+      responses:
+        '201': { description: Logged }
+  /log/body:
+    post:
+      operationId: logBodyMetric
+      summary: Log body metric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BodyMetric' }
+      responses:
+        '201': { description: Logged }
+  /log/attendance:
+    post:
+      operationId: logAttendance
+      summary: Log attendance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Attendance' }
+      responses:
+        '201': { description: Logged }
+  /report/weekly:
+    get:
+      operationId: weeklyReport
+      summary: Weekly report
+      responses:
+        '200': { description: Report }
+  /report/monthly:
+    get:
+      operationId: monthlyReport
+      summary: Monthly report
+      responses:
+        '200': { description: Report }
+  /plan:
+    get:
+      operationId: getPlan
+      summary: Get active plan
+      responses:
+        '200': { description: Plan }
+    post:
+      operationId: savePlan
+      summary: Save confirmed plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Plan' }
+      responses:
+        '200': { description: Saved }
+  /export:
+    get:
+      operationId: exportData
+      summary: Export records
+      parameters:
+        - in: query
+          name: format
+          schema: { type: string, enum: [json, csv, xlsx] }
+      responses:
+        '200': { description: Export }
+  /delete:
+    post:
+      operationId: deleteData
+      summary: Delete all records after user confirmation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm]
+              properties:
+                confirm: { const: true }
+      responses:
+        '200': { description: Deleted }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Provenance:
+      type: string
+      enum: [user-reported, estimated, missing]
+    Workout:
+      type: object
+      required: [date, exercises]
+      properties:
+        date: { type: string, format: date }
+        duration_minutes: { type: integer, minimum: 0 }
+        session_type: { type: string }
+        exercises:
+          type: array
+          items:
+            type: object
+            required: [name, sets]
+            properties:
+              name: { type: string }
+              muscle_group: { type: string }
+              sets:
+                type: array
+                items:
+                  type: object
+                  required: [set_type, provenance]
+                  properties:
+                    set_type: { type: string, enum: [warm-up, working, drop, superset, rest-pause, timed, cardio, missing] }
+                    reps: { type: integer, minimum: 0 }
+                    load: { type: number, minimum: 0 }
+                    load_unit: { type: string, enum: [kg, lb] }
+                    rpe: { type: number, minimum: 1, maximum: 10 }
+                    rir: { type: number, minimum: 0, maximum: 10 }
+                    rest_seconds: { type: integer, minimum: 0 }
+                    provenance: { $ref: '#/components/schemas/Provenance' }
+    Meal:
+      type: object
+      required: [date, meal_type, foods]
+      properties:
+        date: { type: string, format: date }
+        meal_type: { type: string }
+        foods:
+          type: array
+          items:
+            type: object
+            required: [name, provenance]
+            properties:
+              name: { type: string }
+              quantity: { type: string }
+              calories_kcal: { type: number }
+              protein_g: { type: number }
+              carbs_g: { type: number }
+              fat_g: { type: number }
+              provenance: { $ref: '#/components/schemas/Provenance' }
+              confidence: { type: string, enum: [low, medium, high] }
+    BodyMetric:
+      type: object
+      required: [date, metric, value, unit, provenance]
+      properties:
+        date: { type: string, format: date }
+        metric: { type: string, enum: [weight, body_fat, waist, chest, hip, arm, thigh, resting_hr, height] }
+        value: { type: number }
+        unit: { type: string }
+        provenance: { $ref: '#/components/schemas/Provenance' }
+    Attendance:
+      type: object
+      required: [date, status]
+      properties:
+        date: { type: string, format: date }
+        status: { type: string, enum: [attended, missed, rest, planned] }
+        duration_minutes: { type: integer, minimum: 0 }
+    Plan:
+      type: object
+      required: [name, split, sessions_per_week]
+      properties:
+        name: { type: string }
+        split: { type: string, enum: [PPL, upper_lower, full_body, 5x5, A/B/C/D, custom] }
+        sessions_per_week: { type: integer, minimum: 1, maximum: 7 }
