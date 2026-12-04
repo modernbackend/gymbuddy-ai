@@ -1,0 +1,661 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GymBuddy AI shared fitness model",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "attendance",
+    "workout_sessions",
+    "meals",
+    "body_metrics",
+    "lifestyle_daily",
+    "goals",
+    "plans"
+  ],
+  "$defs": {
+    "provenance": {
+      "type": "string",
+      "enum": [
+        "user-reported",
+        "estimated",
+        "missing"
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "timezone",
+        "weight_unit",
+        "length_unit"
+      ],
+      "properties": {
+        "age": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sex": {
+          "type": "string"
+        },
+        "height": {
+          "type": "number"
+        },
+        "goal": {
+          "type": "string"
+        },
+        "experience_level": {
+          "enum": [
+            "beginner",
+            "intermediate",
+            "advanced",
+            "missing"
+          ]
+        },
+        "days_per_week": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "equipment": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "diet_preference": {
+          "type": "string"
+        },
+        "allergies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "injuries_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "weight_unit": {
+          "enum": [
+            "kg",
+            "lb"
+          ]
+        },
+        "length_unit": {
+          "enum": [
+            "cm",
+            "in"
+          ]
+        },
+        "timezone": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "attendance": {
+      "type": "object",
+      "required": [
+        "date",
+        "status"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "enum": [
+            "attended",
+            "missed",
+            "rest",
+            "planned"
+          ]
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "duration_minutes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      },
+      "additionalProperties": false
+    },
+    "set": {
+      "type": "object",
+      "required": [
+        "set_type",
+        "provenance"
+      ],
+      "properties": {
+        "set_type": {
+          "enum": [
+            "warm-up",
+            "working",
+            "drop",
+            "superset",
+            "rest-pause",
+            "timed",
+            "cardio",
+            "missing"
+          ]
+        },
+        "reps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "load": {
+          "type": "number",
+          "minimum": 0
+        },
+        "load_unit": {
+          "enum": [
+            "kg",
+            "lb"
+          ]
+        },
+        "rpe": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "rir": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "rest_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "distance_unit": {
+          "enum": [
+            "m",
+            "km",
+            "mi"
+          ]
+        },
+        "per_side": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      },
+      "additionalProperties": false
+    },
+    "workout": {
+      "type": "object",
+      "required": [
+        "date",
+        "exercises"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "duration_minutes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "session_type": {
+          "type": "string"
+        },
+        "exercises": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "sets"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "muscle_group": {
+                "type": "string"
+              },
+              "equipment": {
+                "type": "string"
+              },
+              "sets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/set"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "cardio": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "duration_minutes": {
+                "type": "integer"
+              },
+              "distance": {
+                "type": "number"
+              },
+              "average_hr_bpm": {
+                "type": "integer"
+              },
+              "provenance": {
+                "$ref": "#/$defs/provenance"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      },
+      "additionalProperties": false
+    },
+    "meal": {
+      "type": "object",
+      "required": [
+        "date",
+        "meal_type",
+        "foods"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "meal_type": {
+          "type": "string"
+        },
+        "foods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "provenance"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "quantity": {
+                "type": "string"
+              },
+              "calories_kcal": {
+                "type": "number",
+                "minimum": 0
+              },
+              "protein_g": {
+                "type": "number",
+                "minimum": 0
+              },
+              "carbs_g": {
+                "type": "number",
+                "minimum": 0
+              },
+              "fat_g": {
+                "type": "number",
+                "minimum": 0
+              },
+              "provenance": {
+                "$ref": "#/$defs/provenance"
+              },
+              "confidence": {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "water_ml": {
+          "type": "number"
+        },
+        "supplements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "date",
+        "metric",
+        "value",
+        "unit",
+        "provenance"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "metric": {
+          "enum": [
+            "weight",
+            "body_fat",
+            "waist",
+            "chest",
+            "hip",
+            "arm",
+            "thigh",
+            "resting_hr",
+            "height"
+          ]
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "lifestyle": {
+      "type": "object",
+      "required": [
+        "date"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "sleep_hours": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "sleep_quality": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stress": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "mood": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "energy": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "soreness": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "injuries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "alcohol_units": {
+          "type": "number"
+        },
+        "smoking": {
+          "type": "boolean"
+        },
+        "water_ml": {
+          "type": "number"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      },
+      "additionalProperties": false
+    },
+    "goal": {
+      "type": "object",
+      "required": [
+        "type",
+        "target_date",
+        "status"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "fat_loss",
+            "muscle_gain",
+            "strength",
+            "endurance",
+            "recomposition",
+            "general"
+          ]
+        },
+        "target_value": {
+          "type": "number"
+        },
+        "target_unit": {
+          "type": "string"
+        },
+        "target_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "paused",
+            "completed"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "name",
+        "split",
+        "sessions_per_week"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "PPL",
+            "upper_lower",
+            "full_body",
+            "5x5",
+            "A/B/C/D",
+            "custom"
+          ]
+        },
+        "sessions_per_week": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "rotation_mode": {
+          "type": "boolean"
+        },
+        "sessions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "weekday": {
+                "type": "string"
+              },
+              "exercises": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "duration_minutes": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "progression_rule": {
+          "type": "string"
+        },
+        "deload": {
+          "type": "object",
+          "properties": {
+            "planned_week": {
+              "type": "integer"
+            },
+            "triggered": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile": {
+      "$ref": "#/$defs/profile"
+    },
+    "attendance": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/attendance"
+      }
+    },
+    "workout_sessions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/workout"
+      }
+    },
+    "meals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/meal"
+      }
+    },
+    "body_metrics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/body"
+      }
+    },
+    "lifestyle_daily": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lifestyle"
+      }
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/goal"
+      }
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plan"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "storage_location": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
