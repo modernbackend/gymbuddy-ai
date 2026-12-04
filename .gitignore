@@ -1,0 +1,19 @@
+# Never commit user health data
+.gymbuddy-ai/
+data/
+user-data/
+exports/
+*.db
+*.sqlite
+*.sqlite3
+*.jsonl
+*.xlsx
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
