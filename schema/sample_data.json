@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0.0",
+  "profile": {
+    "timezone": "Asia/Kolkata",
+    "weight_unit": "kg",
+    "length_unit": "cm",
+    "experience_level": "beginner",
+    "days_per_week": 3,
+    "equipment": [
+      "dumbbells",
+      "cable"
+    ],
+    "diet_preference": "vegetarian",
+    "allergies": [],
+    "injuries_conditions": []
+  },
+  "attendance": [
+    {
+      "date": "2026-11-30",
+      "status": "attended",
+      "duration_minutes": 45
+    }
+  ],
+  "workout_sessions": [
+    {
+      "date": "2026-11-30",
+      "duration_minutes": 45,
+      "session_type": "upper",
+      "exercises": [
+        {
+          "name": "Dumbbell bench press",
+          "muscle_group": "chest",
+          "sets": [
+            {
+              "set_type": "working",
+              "reps": 8,
+              "load": 20,
+              "load_unit": "kg",
+              "rpe": 7,
+              "provenance": "user-reported"
+            }
+          ]
+        }
+      ],
+      "provenance": "user-reported"
+    }
+  ],
+  "meals": [
+    {
+      "date": "2026-11-30",
+      "meal_type": "lunch",
+      "foods": [
+        {
+          "name": "dal",
+          "quantity": "one bowl (synthetic)",
+          "calories_kcal": 180,
+          "protein_g": 10,
+          "carbs_g": 25,
+          "fat_g": 4,
+          "provenance": "estimated",
+          "confidence": "low"
+        }
+      ]
+    }
+  ],
+  "body_metrics": [
+    {
+      "date": "2026-11-30",
+      "metric": "weight",
+      "value": 78.4,
+      "unit": "kg",
+      "provenance": "user-reported"
+    }
+  ],
+  "lifestyle_daily": [
+    {
+      "date": "2026-11-30",
+      "sleep_hours": 7,
+      "energy": 7,
+      "provenance": "user-reported"
+    }
+  ],
+  "goals": [
+    {
+      "type": "recomposition",
+      "target_value": 75,
+      "target_unit": "kg",
+      "target_date": "2027-06-30",
+      "status": "active"
+    }
+  ],
+  "plans": [
+    {
+      "name": "Starter Full Body",
+      "split": "full_body",
+      "sessions_per_week": 3,
+      "rotation_mode": true,
+      "sessions": [
+        {
+          "name": "Full Body A",
+          "weekday": "Monday",
+          "exercises": [
+            "Goblet squat",
+            "Dumbbell bench press",
+            "Seated cable row"
+          ]
+        }
+      ],
+      "progression_rule": "Increase reps within range before small load increases."
+    }
+  ],
+  "metadata": {
+    "storage_location": "synthetic fixture"
+  }
+}
