@@ -1,7 +1,5 @@
 """Append a workout session with optional set-level logging."""
-import argparse
-import json
-from pathlib import Path
+import argparse, json
 from common import transaction, today
 from strength_math import convert_weight
 
@@ -25,8 +23,8 @@ def parse_set(value, target_unit, source_unit):
     kind = parts[4].strip().lower() if len(parts) == 5 and parts[4].strip() else "working"
     if kind not in TYPES:
         raise ValueError("Unsupported set type: " + kind)
-    if reps < 1 or reps > 1000 or (weight is not None and (weight < 0 or weight > 1000)):
-        raise ValueError("Weight must be 0-1000 and reps 1-1000")
+    if reps < 0 or reps > 1000 or (weight is not None and (weight < 0 or weight > 1000)):
+        raise ValueError("Weight must be 0-1000 and reps 0-1000")
     if rpe is not None and not 1 <= rpe <= 10:
         raise ValueError("RPE must be between 1 and 10")
     if weight is not None:
@@ -34,6 +32,7 @@ def parse_set(value, target_unit, source_unit):
     row = {"set_type": TYPES[kind], "reps": reps, "load": weight,
            "provenance": "user-reported" if weight is not None else "missing"}
     if weight is not None:
+        row["load"] = weight
         row["load_unit"] = target_unit
     if rpe is not None:
         row["rpe"] = rpe
@@ -42,6 +41,7 @@ def parse_set(value, target_unit, source_unit):
     return name.strip(), row
 
 def muscle_group(name):
+    from pathlib import Path
     source = Path(__file__).resolve().parents[1] / "references" / "exercise_library.md"
     for line in source.read_text(encoding="utf-8").splitlines():
         if line.startswith("| ") and not line.startswith("| Exercise"):
@@ -67,15 +67,13 @@ def main():
     with transaction() as d:
         target = d["profile"].get("weight_unit", "kg")
         source = a.weight_unit or target
-        exercises = {x: {"name": x, "muscle_group": muscle_group(x), "sets": []}
-                     for x in a.exercise}
+        exercises = {x: {"name": x, "muscle_group": muscle_group(x), "sets": []} for x in a.exercise}
         for raw in a.sets:
             try:
                 name, item = parse_set(raw, target, source)
             except ValueError as exc:
                 raise SystemExit(str(exc))
-            exercises.setdefault(name, {"name": name, "muscle_group": muscle_group(name),
-                                        "sets": []})["sets"].append(item)
+            exercises.setdefault(name, {"name": name, "muscle_group": muscle_group(name), "sets": []})["sets"].append(item)
         row = {"date": a.date or today(d["profile"].get("timezone")),
                "session_type": a.name, "exercises": list(exercises.values()),
                "notes": a.notes, "provenance": "user-reported"}

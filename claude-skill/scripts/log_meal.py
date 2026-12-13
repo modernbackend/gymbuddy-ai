@@ -1,5 +1,6 @@
 """Append meal facts without fabricating nutrition values."""
-import argparse, json
+import argparse
+import json
 from common import transaction, today
 from safety import check
 
@@ -14,10 +15,11 @@ def main():
     p.add_argument("--sex")
     p.add_argument("--notes", default="")
     a = p.parse_args()
-    check(" ".join(a.food) + " " + a.notes, a.calories_target, a.sex)
     if any(not x.strip() for x in a.food):
         raise SystemExit("Food name is required; empty food entries are not saved")
     with transaction() as d:
+        sex = a.sex or d["profile"].get("sex")
+        check(" ".join(a.food) + " " + a.notes, a.calories_target, sex)
         row = {"date": a.date or today(d["profile"].get("timezone")),
                "meal_type": a.type,
                "foods": [{"name": x.strip(), "provenance": a.provenance,

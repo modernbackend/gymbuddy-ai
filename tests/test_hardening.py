@@ -22,6 +22,8 @@ class HardeningTests(unittest.TestCase):
   with self.assertRaises(ValueError): parse_set("Bench:-1:8","kg","kg")
  def test_set_missing_reps(self):
   with self.assertRaises(ValueError): parse_set("Bench:40:","kg","kg")
+ def test_missing_load_is_null_and_marked(self):
+  _,row=parse_set("Bench::8","kg","kg"); self.assertIsNone(row["load"]); self.assertEqual(row["provenance"],"missing")
  def test_backup_created(self):
   self.env(); d=empty(); save(d); d["profile"]["goal"]="strength"; save(d); self.assertTrue(path().with_suffix(".json.bak").exists())
  def test_schema_validation_failure(self):
@@ -48,7 +50,8 @@ class HardeningTests(unittest.TestCase):
   self.assertTrue(deload_evidence(d)); self.assertEqual(d["plans"],[])
  def test_calorie_floor_block(self):
   with self.assertRaises(SystemExit): check(calorie_target=1499,sex="male")
-  check(calorie_target=1600,sex="male")
+  with self.assertRaises(SystemExit): check(calorie_target=1199,sex="female")
+  check(calorie_target=1200,sex="female"); check(calorie_target=1600,sex="male")
  def test_red_flag_block(self):
   self.assertTrue(red_flag("sharp pain"))
   with self.assertRaises(SystemExit): check("chest pain during exercise")
