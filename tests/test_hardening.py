@@ -4,12 +4,13 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 SCRIPTS=ROOT/"claude-skill"/"scripts"
 sys.path.insert(0,str(SCRIPTS))
-from common import empty,save,load,path,validate,migrate,today
+from common import empty,save,path,validate,migrate,today
 from log_workout import parse_set
 from plan_generator import library,personalise,next_session_index,deload_evidence
 from safety import check,red_flag
 from import_csv import import_rows
 from weekly_report import report,consistency,attendance_streak
+from monthly_report import report as monthly_report
 
 class HardeningTests(unittest.TestCase):
  def env(self):
@@ -23,7 +24,7 @@ class HardeningTests(unittest.TestCase):
  def test_set_missing_reps(self):
   with self.assertRaises(ValueError): parse_set("Bench:40:","kg","kg")
  def test_missing_load_is_null_and_marked(self):
-  _,row=parse_set("Bench::8","kg","kg"); self.assertIsNone(row["load"]); self.assertEqual(row["provenance"],"missing")
+  _,row=parse_set("Bench::8","kg","kg"); self.assertIsNone(row["load"]); self.assertEqual(row["provenance"],"missing"); self.assertEqual(row["reps_provenance"],"user-reported")
  def test_backup_created(self):
   self.env(); d=empty(); save(d); d["profile"]["goal"]="strength"; save(d); self.assertTrue(path().with_suffix(".json.bak").exists())
  def test_schema_validation_failure(self):
@@ -72,4 +73,5 @@ class HardeningTests(unittest.TestCase):
   self.assertEqual(attendance_streak([{"date":"2026-01-01","status":"attended"},{"date":"2026-01-02","status":"rest"},{"date":"2026-01-03","status":"attended"}])["current"],1)
   d=empty(); d["body_metrics"]=[{"date":"2026-01-01","metric":"weight","value":80},{"date":"2026-01-07","metric":"weight","value":82}]
   self.assertEqual(report(d,"2026-01-07")["weight_average_7d"],81)
+  self.assertEqual(monthly_report(d,"2026-01")["weight_average_7d"],81)
 if __name__=="__main__": unittest.main()

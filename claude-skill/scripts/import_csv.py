@@ -69,12 +69,17 @@ def import_rows(rows, fmt, data, columns=None, weight_unit=None):
             set_index = row_number - 1
         item = {"set_type": "working", "set_index": set_index, "reps": reps,
                 "load": load,
-                "provenance": "user-reported" if reps is not None else "missing"}
+                "provenance": "user-reported" if reps is not None else "missing",
+                "reps_provenance": "user-reported" if reps is not None else "missing",
+                "load_provenance": "user-reported" if load is not None else "missing"}
         if load is not None:
             item["load_unit"] = source_unit
         rpe = num(get(row, "rpe"))
         if rpe is not None and 1 <= rpe <= 10:
             item["rpe"] = rpe
+            item["rpe_provenance"] = "user-reported"
+        else:
+            item["rpe_provenance"] = "missing"
         duration = num(get(row, "duration"), int)
         distance = num(get(row, "distance"))
         if duration is not None and duration >= 0:

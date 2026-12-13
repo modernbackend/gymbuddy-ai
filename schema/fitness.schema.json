@@ -129,6 +129,12 @@
         },
         "provenance": {
           "$ref": "#/$defs/provenance"
+        },
+        "status_provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "duration_provenance": {
+          "$ref": "#/$defs/provenance"
         }
       },
       "additionalProperties": false
@@ -228,6 +234,15 @@
         "set_index": {
           "type": "integer",
           "minimum": 0
+        },
+        "load_provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "reps_provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "rpe_provenance": {
+          "$ref": "#/$defs/provenance"
         }
       },
       "additionalProperties": false
@@ -729,4 +744,4 @@
       "additionalProperties": false
     }
   }
-}
+}\n

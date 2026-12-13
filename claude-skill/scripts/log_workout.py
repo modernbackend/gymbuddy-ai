@@ -32,7 +32,10 @@ def parse_set(value, target_unit, source_unit):
     if weight is not None:
         weight = convert_weight(weight, source_unit, target_unit)
     row = {"set_type": TYPES[kind], "reps": reps, "load": weight,
-           "provenance": "user-reported" if weight is not None else "missing"}
+           "provenance": "user-reported" if weight is not None else "missing",
+           "reps_provenance": "user-reported",
+           "load_provenance": "user-reported" if weight is not None else "missing",
+           "rpe_provenance": "user-reported" if rpe is not None else "missing"}
     if weight is not None:
         row["load_unit"] = target_unit
     if rpe is not None:

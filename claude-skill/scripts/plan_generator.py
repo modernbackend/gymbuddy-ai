@@ -36,7 +36,7 @@ def next_session_index(previous,sessions,workouts,reschedule=False):
  for offset in range(len(sessions)):
   candidate=(idx+offset)%len(sessions)
   if sessions[candidate]["name"] not in completed: return candidate
- return idx
+ return 0
 def deload_evidence(data):
  rpes=[s.get("rpe") for w in data["workout_sessions"] for e in w.get("exercises",[]) for s in e.get("sets",[]) if s.get("rpe") is not None]
  evidence=[]
