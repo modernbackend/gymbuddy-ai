@@ -48,7 +48,7 @@ def main():
     p.add_argument("--exercise", action="append", default=[])
     p.add_argument("--set", dest="sets", action="append", default=[])
     p.add_argument("--weight-unit", choices=["kg", "lb"])
-    p.add_argument("--notes", default="")
+    p.add_argument("--notes", default="")\n    p.add_argument("--plan-name")\n    p.add_argument("--plan-session")
     a = p.parse_args()
     if a.duration is not None and a.duration < 0:
         raise SystemExit("Duration cannot be negative")
@@ -64,7 +64,7 @@ def main():
             exercises.setdefault(name, {"name": name, "sets": []})["sets"].append(item)
         row = {"date": a.date or today(d["profile"].get("timezone")),
                "session_type": a.name, "exercises": list(exercises.values()),
-               "notes": a.notes, "provenance": "user-reported"}
+               "notes": a.notes, "provenance": "user-reported"}\n        if a.plan_name:\n            row["plan_name"] = a.plan_name\n        if a.plan_session:\n            row["plan_session"] = a.plan_session
         if a.duration is not None:
             row["duration_minutes"] = a.duration
         d["workout_sessions"].append(row)

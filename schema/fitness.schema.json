@@ -317,6 +317,12 @@
         },
         "provenance": {
           "$ref": "#/$defs/provenance"
+        },
+        "plan_name": {
+          "type": "string"
+        },
+        "plan_session": {
+          "type": "string"
         }
       },
       "additionalProperties": false

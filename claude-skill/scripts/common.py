@@ -100,7 +100,7 @@ def _save_unlocked(data):
     tmp = p.with_suffix(".tmp")
     with tmp.open("w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
-        f.write("\\n")
+        f.write("\n")
     tmp.replace(p)
 
 def save(data):
