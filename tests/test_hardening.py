@@ -58,6 +58,12 @@ class HardeningTests(unittest.TestCase):
  def test_csv_idempotent_hevy(self): self.csv_case("hevy",{"Workout Date":"2026-01-01","Workout Name":"A","Exercise Name":"Press","Reps":"8","Weight (kg)":"40"})
  def test_csv_idempotent_strong(self): self.csv_case("strong",{"Date":"2026-01-01","Workout Name":"A","Exercise Name":"Press","Reps":"8","Weight":"40"})
  def test_csv_idempotent_fitnotes(self): self.csv_case("fitnotes",{"Date":"2026-01-01","Workout":"A","Exercise":"Press","Reps":"8","Weight":"40","Category":"chest"})
+ def test_identical_sets_keep_distinct_indices(self):
+  d=empty(); rows=[{"Date":"2026-01-01","Workout Name":"A","Exercise Name":"Press","Set Order":"1","Reps":"8","Weight (kg)":"40"},{"Date":"2026-01-01","Workout Name":"A","Exercise Name":"Press","Set Order":"2","Reps":"8","Weight (kg)":"40"}]
+  result=import_rows(rows,"strong",d); self.assertEqual(result["imported"],2)
+ def test_ambiguous_weight_unit_is_not_guessed(self):
+  d=empty(); import_rows([{"Date":"2026-01-01","Workout Name":"A","Exercise Name":"Press","Reps":"8","Weight":"40"}],"strong",d)
+  item=d["workout_sessions"][0]["exercises"][0]["sets"][0]; self.assertIsNone(item["load"]); self.assertNotIn("load_unit",item)
  def csv_case(self,fmt,row):
   d=empty(); first=import_rows([row],fmt,d); second=import_rows([row],fmt,d)
   self.assertEqual(first["imported"],1); self.assertEqual(second["imported"],0); self.assertEqual(second["skipped"],1)

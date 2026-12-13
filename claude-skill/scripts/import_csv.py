@@ -7,17 +7,16 @@ from common import transaction
 
 MAP = {
     "hevy": {"date": ["Workout Date", "Date"], "title": ["Workout Name", "Title"],
-             "exercise": ["Exercise Name", "Exercise Title"], "reps": ["Reps"],
-             "weight": ["Weight (kg)", "Weight (lb)", "Weight"], "rpe": ["RPE"],
-             "duration": ["Duration (seconds)", "Duration"],
+             "exercise": ["Exercise Name", "Exercise Title"], "index": ["Set Order", "Set Index"],
+             "reps": ["Reps"], "weight": ["Weight (kg)", "Weight (lb)", "Weight"],
+             "rpe": ["RPE"], "duration": ["Duration (seconds)", "Duration"],
              "distance": ["Distance (meters)", "Distance"]},
     "strong": {"date": ["Date", "Workout Date"], "title": ["Workout Name", "Workout"],
-               "exercise": ["Exercise Name", "Exercise"], "reps": ["Reps"],
-               "weight": ["Weight", "Weight (kg)", "Weight (lb)"],
+               "exercise": ["Exercise Name", "Exercise"], "index": ["Set Order", "Set Index"],
+               "reps": ["Reps"], "weight": ["Weight", "Weight (kg)", "Weight (lb)"],
                "duration": ["Seconds", "Duration"], "distance": ["Distance"]},
     "fitnotes": {"date": ["Date"], "title": ["Workout", "Workout Name"],
-                 "exercise": ["Exercise"], "reps": ["Reps"],
-                 "weight": ["Weight", "Weight (kg)", "Weight (lb)"],
+                 "exercise": ["Exercise"], "reps": ["Reps"], "weight": ["Weight", "Weight (kg)", "Weight (lb)"],
                  "category": ["Category"], "notes": ["Notes"]}}
 
 def val(row, keys):
@@ -42,7 +41,7 @@ def muscle_group(name):
                 return cols[1].lower()
     return "unspecified"
 
-def import_rows(rows, fmt, data, columns=None):
+def import_rows(rows, fmt, data, columns=None, weight_unit=None):
     mapping = MAP.get(fmt, {})
     if fmt not in MAP and columns is None:
         raise ValueError("Unknown CSV format")
@@ -50,21 +49,29 @@ def import_rows(rows, fmt, data, columns=None):
         return val(row, [columns.get(key)] if columns else mapping.get(key, []))
     seen = {x.get("import_fingerprint") for w in data["workout_sessions"]
             for e in w.get("exercises", []) for x in e.get("sets", [])}
-    imported = skipped = 0
-    for row in rows:
+    imported, skipped, skipped_rows = 0, 0, []
+    for row_number, row in enumerate(rows, start=2):
         dt = get(row, "date")
         if len(dt) >= 10 and dt[4:5] == "-" and dt[7:8] == "-":
             dt = dt[:10]
         title, exercise = get(row, "title") or "Imported", get(row, "exercise")
         if not dt or not exercise:
             skipped += 1
+            skipped_rows.append(row_number)
             continue
-        reps, load = num(get(row, "reps"), int), num(get(row, "weight"))
-        item = {"set_type": "working", "reps": reps,
-                "provenance": "user-reported" if reps is not None or load is not None else "missing"}
+        reps, raw_load = num(get(row, "reps"), int), num(get(row, "weight"))
+        weight_header = next((k.lower() for k in row if "weight" in k.lower() and str(row[k]).strip()), "")
+        source_unit = ("kg" if "(kg)" in weight_header else "lb" if "(lb)" in weight_header
+                       else weight_unit)
+        load = raw_load if source_unit in ("kg", "lb") else None
+        set_index = num(get(row, "index"), int)
+        if set_index is None:
+            set_index = row_number - 1
+        item = {"set_type": "working", "set_index": set_index, "reps": reps,
+                "load": load,
+                "provenance": "user-reported" if reps is not None else "missing"}
         if load is not None:
-            item["load"] = load
-            item["load_unit"] = "lb" if any("lb" in k.lower() for k in row) else data["profile"].get("weight_unit", "kg")
+            item["load_unit"] = source_unit
         rpe = num(get(row, "rpe"))
         if rpe is not None and 1 <= rpe <= 10:
             item["rpe"] = rpe
@@ -73,18 +80,15 @@ def import_rows(rows, fmt, data, columns=None):
         if duration is not None and duration >= 0:
             item["duration_seconds"] = duration
         if distance is not None and distance >= 0:
-            item["distance"] = distance
             unit_header = next((k.lower() for k in row if "distance" in k.lower()), "")
-            if "meter" in unit_header:
-                item["distance_unit"] = "m"
-            elif "(km)" in unit_header:
-                item["distance_unit"] = "km"
-            elif "(mi)" in unit_header:
-                item["distance_unit"] = "mi"
+            unit = "m" if "meter" in unit_header else "km" if "(km)" in unit_header else "mi" if "(mi)" in unit_header else None
+            if unit:
+                item["distance"], item["distance_unit"] = distance, unit
         fingerprint = hashlib.sha256(json.dumps([dt, title, exercise, item],
                                                  sort_keys=True).encode()).hexdigest()
         if fingerprint in seen:
             skipped += 1
+            skipped_rows.append(row_number)
             continue
         session = next((x for x in data["workout_sessions"]
                         if x["date"] == dt and x.get("session_type") == title), None)
@@ -101,7 +105,7 @@ def import_rows(rows, fmt, data, columns=None):
         ex["sets"].append(item)
         seen.add(fingerprint)
         imported += 1
-    return {"imported": imported, "skipped": skipped}
+    return {"imported": imported, "skipped": skipped, "skipped_rows": skipped_rows}
 
 def main():
     p = argparse.ArgumentParser()
@@ -111,6 +115,7 @@ def main():
     p.add_argument("--exercise-column", default="exercise")
     p.add_argument("--reps-column", default="reps")
     p.add_argument("--weight-column", default="weight")
+    p.add_argument("--weight-unit", choices=["kg", "lb"])
     a = p.parse_args()
     with open(a.file, encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
@@ -125,8 +130,8 @@ def main():
                 "reps": a.reps_column, "weight": a.weight_column}
                if fmt == "normalized" else None)
     with transaction() as data:
-        result = import_rows(rows, fmt, data, columns)
-    print("CSV import complete: {imported} imported, {skipped} skipped".format(**result))
+        result = import_rows(rows, fmt, data, columns, a.weight_unit)
+    print("CSV import complete: {imported} imported, {skipped} skipped; skipped rows: {skipped_rows}".format(**result))
 
 if __name__ == "__main__":
     main()

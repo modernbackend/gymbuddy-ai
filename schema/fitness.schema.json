@@ -224,6 +224,10 @@
         },
         "import_fingerprint": {
           "type": "string"
+        },
+        "set_index": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "additionalProperties": false
