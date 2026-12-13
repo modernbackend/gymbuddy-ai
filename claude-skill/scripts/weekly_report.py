@@ -1,7 +1,7 @@
 """Seven-day attendance, volume, PR and weight report."""
 from datetime import date, timedelta
 from collections import defaultdict
-from common import load, today
+from common import load as load_data, today
 
 def consistency(attended, planned):
     return round(100 * attended / planned, 1) if planned else 0.0
@@ -23,7 +23,7 @@ def attendance_streak(att):
     return {"current": run, "best": best}
 
 def report(d=None, end=None):
-    d = d or load()
+    d = d or load_data()
     end = date.fromisoformat(end or today(d["profile"].get("timezone")))
     start = end - timedelta(days=6)
     lo, hi = start.isoformat(), end.isoformat()

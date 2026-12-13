@@ -1,11 +1,11 @@
 """Monthly trends with consistency, volume, PRs, streaks and rolling weight average."""
 import calendar
 from datetime import date, timedelta
-from common import load, today
+from common import load as load_data, today
 from weekly_report import consistency, attendance_streak
 
 def report(d=None, month=None):
-    d = d or load()
+    d = d or load_data()
     month = month or today(d["profile"].get("timezone"))[:7]
     year, month_num = (int(x) for x in month.split("-"))
     month_end = date(year, month_num, calendar.monthrange(year, month_num)[1])
