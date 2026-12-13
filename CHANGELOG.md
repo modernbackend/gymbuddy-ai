@@ -9,3 +9,8 @@ Semantic Versioning.
 - Exercise and nutrition references; CSV import guidance; optional XLSX export.
 - Optional preview-first Notion and Google Calendar connector guidance.
 - Tests, CI, secret scanning and project governance.
+
+## [Unreleased] - Hardening
+- Add locked, backed-up and validated local persistence and schema migration hooks.
+- Add set-level logging, safety gates, equipment-aware plans and advisory deload evidence.
+- Add provider-aware idempotent CSV imports and expanded progress reports.
