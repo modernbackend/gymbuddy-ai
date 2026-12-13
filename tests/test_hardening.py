@@ -71,7 +71,10 @@ class HardeningTests(unittest.TestCase):
  def test_report_math(self):
   self.assertEqual(consistency(3,4),75.0)
   self.assertEqual(attendance_streak([{"date":"2026-01-01","status":"attended"},{"date":"2026-01-02","status":"rest"},{"date":"2026-01-03","status":"attended"}])["current"],1)
-  d=empty(); d["body_metrics"]=[{"date":"2026-01-01","metric":"weight","value":80},{"date":"2026-01-07","metric":"weight","value":82}]
+  self.assertEqual(attendance_streak([{"date":"2026-01-01","status":"attended"},{"date":"2026-01-02","status":"missed"},{"date":"2026-01-03","status":"attended"}])["current"],1)
+  d=empty(); d["body_metrics"]=[{"date":"2026-01-01","metric":"weight","value":80},{"date":"2026-01-07","metric":"weight","value":82},{"date":"2026-01-25","metric":"weight","value":80},{"date":"2026-01-31","metric":"weight","value":82}]
   self.assertEqual(report(d,"2026-01-07")["weight_average_7d"],81)
   self.assertEqual(monthly_report(d,"2026-01")["weight_average_7d"],81)
+ def test_csv_reports_skipped_row_numbers(self):
+  result=import_rows([{}],"hevy",empty()); self.assertEqual(result["skipped"],1); self.assertEqual(result["skipped_rows"],[2])
 if __name__=="__main__": unittest.main()
