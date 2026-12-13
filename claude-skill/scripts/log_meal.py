@@ -22,8 +22,6 @@ def main():
                "meal_type": a.type,
                "foods": [{"name": x.strip(), "provenance": a.provenance,
                           "confidence": a.confidence} for x in a.food]}
-        if a.notes:
-            row["notes"] = a.notes
         d["meals"].append(row)
     print(json.dumps(row))
 

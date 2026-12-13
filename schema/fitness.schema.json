@@ -153,12 +153,26 @@
           ]
         },
         "reps": {
-          "type": "integer",
-          "minimum": 0
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "load": {
-          "type": "number",
-          "minimum": 0
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "load_unit": {
           "enum": [
@@ -167,9 +181,16 @@
           ]
         },
         "rpe": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 10
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "rir": {
           "type": "number",
@@ -200,6 +221,9 @@
         },
         "provenance": {
           "$ref": "#/$defs/provenance"
+        },
+        "import_fingerprint": {
+          "type": "string"
         }
       },
       "additionalProperties": false
@@ -397,7 +421,14 @@
           ]
         },
         "value": {
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "unit": {
           "type": "string"
@@ -587,6 +618,36 @@
             },
             "reason": {
               "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "next_session_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "experience_level": {
+          "enum": [
+            "beginner",
+            "intermediate",
+            "advanced"
+          ]
+        },
+        "deload_suggestion": {
+          "type": "object",
+          "required": [
+            "recommended",
+            "evidence"
+          ],
+          "properties": {
+            "recommended": {
+              "type": "boolean"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           "additionalProperties": false

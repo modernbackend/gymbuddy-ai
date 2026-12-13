@@ -29,17 +29,15 @@ def parse_set(value, target_unit, source_unit):
         raise ValueError("RPE must be between 1 and 10")
     if weight is not None:
         weight = convert_weight(weight, source_unit, target_unit)
-    row = {"set_type": TYPES[kind], "reps": reps, "load": weight,
-           "load_unit": target_unit if weight is not None else None,
-           "rpe": rpe, "provenance": "user-reported"}
-    if weight is None:
-        row["provenance"] = "missing"
-    if rpe is None:
-        row["rpe"] = None
+    row = {"set_type": TYPES[kind], "reps": reps,
+           "provenance": "user-reported" if weight is not None else "missing"}
+    if weight is not None:
+        row["load"] = weight
+        row["load_unit"] = target_unit
+    if rpe is not None:
+        row["rpe"] = rpe
     if kind == "per_side":
         row["per_side"] = True
-    if kind == "timed" and reps == 0:
-        row["duration_seconds"] = None
     return name.strip(), row
 
 def main():

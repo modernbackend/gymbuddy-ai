@@ -1,0 +1,2 @@
+# Optional workbook export dependency only
+openpyxl
