@@ -1,7 +1,76 @@
-"""Append a simple workout session."""
-import argparse,json
-from common import load,save,today
+"""Append a workout session with optional set-level logging."""
+import argparse, json
+from common import transaction, today
+from strength_math import convert_weight
+
+TYPES = {"warmup": "warm-up", "working": "working", "drop": "drop",
+         "superset": "superset", "rest_pause": "rest-pause", "timed": "timed",
+         "per_side": "working", "cardio": "cardio"}
+
+def parse_set(value, target_unit, source_unit):
+    parts = value.split(":")
+    if len(parts) < 3 or len(parts) > 5 or not parts[0].strip():
+        raise ValueError("Set must be exercise:weight:reps[:rpe][:type]")
+    name, weight_text, reps_text = parts[:3]
+    if not reps_text.strip():
+        raise ValueError("Reps are required; no set was saved")
+    try:
+        reps = int(reps_text)
+        weight = None if not weight_text.strip() else float(weight_text)
+        rpe = None if len(parts) < 4 or not parts[3].strip() else float(parts[3])
+    except ValueError as exc:
+        raise ValueError("Weight, reps and RPE must be numeric") from exc
+    kind = parts[4].strip().lower() if len(parts) == 5 and parts[4].strip() else "working"
+    if kind not in TYPES:
+        raise ValueError("Unsupported set type: " + kind)
+    if reps < 0 or reps > 1000 or (weight is not None and (weight < 0 or weight > 1000)):
+        raise ValueError("Weight must be 0-1000 and reps 0-1000")
+    if rpe is not None and not 1 <= rpe <= 10:
+        raise ValueError("RPE must be between 1 and 10")
+    if weight is not None:
+        weight = convert_weight(weight, source_unit, target_unit)
+    row = {"set_type": TYPES[kind], "reps": reps, "load": weight,
+           "load_unit": target_unit if weight is not None else None,
+           "rpe": rpe, "provenance": "user-reported"}
+    if weight is None:
+        row["provenance"] = "missing"
+    if rpe is None:
+        row["rpe"] = None
+    if kind == "per_side":
+        row["per_side"] = True
+    if kind == "timed" and reps == 0:
+        row["duration_seconds"] = None
+    return name.strip(), row
+
 def main():
- p=argparse.ArgumentParser(); p.add_argument("--date",default=today()); p.add_argument("--duration",type=int); p.add_argument("--name",default="Workout"); p.add_argument("--exercise",action="append",default=[]); p.add_argument("--notes",default=""); a=p.parse_args()
- d=load(); row={"date":a.date,"session_type":a.name,"duration_minutes":a.duration,"exercises":[{"name":x,"sets":[]} for x in a.exercise],"notes":a.notes,"provenance":"user-reported"}; d["workout_sessions"].append(row); save(d); print(json.dumps(row))
-if __name__=="__main__": main()
+    p = argparse.ArgumentParser()
+    p.add_argument("--date", default=None)
+    p.add_argument("--duration", type=int)
+    p.add_argument("--name", default="Workout")
+    p.add_argument("--exercise", action="append", default=[])
+    p.add_argument("--set", dest="sets", action="append", default=[])
+    p.add_argument("--weight-unit", choices=["kg", "lb"])
+    p.add_argument("--notes", default="")
+    a = p.parse_args()
+    if a.duration is not None and a.duration < 0:
+        raise SystemExit("Duration cannot be negative")
+    with transaction() as d:
+        target = d["profile"].get("weight_unit", "kg")
+        source = a.weight_unit or target
+        exercises = {x: {"name": x, "sets": []} for x in a.exercise}
+        for raw in a.sets:
+            try:
+                name, item = parse_set(raw, target, source)
+            except ValueError as exc:
+                raise SystemExit(str(exc))
+            exercises.setdefault(name, {"name": name, "sets": []})["sets"].append(item)
+        row = {"date": a.date or today(d["profile"].get("timezone")),
+               "session_type": a.name, "exercises": list(exercises.values()),
+               "notes": a.notes, "provenance": "user-reported"}
+        if a.duration is not None:
+            row["duration_minutes"] = a.duration
+        d["workout_sessions"].append(row)
+    print(json.dumps(row))
+
+if __name__ == "__main__":
+    main()

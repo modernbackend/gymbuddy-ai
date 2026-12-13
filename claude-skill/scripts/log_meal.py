@@ -1,7 +1,31 @@
-"""Append meal; calories/macros are not fabricated."""
-import argparse,json
-from common import load,save,today
+"""Append meal facts without fabricating nutrition values."""
+import argparse, json
+from common import transaction, today
+from safety import check
+
 def main():
- p=argparse.ArgumentParser(); p.add_argument("--date",default=today()); p.add_argument("--type",default="meal"); p.add_argument("--food",action="append",required=True); a=p.parse_args()
- d=load(); row={"date":a.date,"meal_type":a.type,"foods":[{"name":x,"provenance":"user-reported"} for x in a.food]}; d["meals"].append(row); save(d); print(json.dumps(row))
-if __name__=="__main__": main()
+    p = argparse.ArgumentParser()
+    p.add_argument("--date")
+    p.add_argument("--type", default="meal")
+    p.add_argument("--food", action="append", required=True)
+    p.add_argument("--provenance", choices=["user-reported", "estimated", "missing"], default="user-reported")
+    p.add_argument("--confidence", choices=["low", "medium", "high"], default="low")
+    p.add_argument("--calories-target", type=float)
+    p.add_argument("--sex")
+    p.add_argument("--notes", default="")
+    a = p.parse_args()
+    check(" ".join(a.food) + " " + a.notes, a.calories_target, a.sex)
+    if any(not x.strip() for x in a.food):
+        raise SystemExit("Food name is required; empty food entries are not saved")
+    with transaction() as d:
+        row = {"date": a.date or today(d["profile"].get("timezone")),
+               "meal_type": a.type,
+               "foods": [{"name": x.strip(), "provenance": a.provenance,
+                          "confidence": a.confidence} for x in a.food]}
+        if a.notes:
+            row["notes"] = a.notes
+        d["meals"].append(row)
+    print(json.dumps(row))
+
+if __name__ == "__main__":
+    main()
