@@ -50,6 +50,7 @@ def main():
  check_text(" ".join(a.injuries)); catalog=library()
  with transaction() as d:
   equipment=[x.lower().rstrip("s") for x in (a.equipment or d["profile"].get("equipment",[]))]; injuries=a.injuries or d["profile"].get("injuries_conditions",[])
+  check_text(" ".join(injuries))
   sessions=[{"name":n,"exercises":personalise(ex,equipment,injuries,catalog)} for n,ex in S[a.split]]
   previous=next((x for x in reversed(d["plans"]) if x.get("split")==a.split),None)
   idx=next_session_index(previous,sessions,d["workout_sessions"],a.reschedule); evidence=deload_evidence(d)
